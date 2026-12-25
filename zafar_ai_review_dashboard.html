@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZAFAR AI — Review Management</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d30;--panel2:#17243a;--line:#263750;--text:#eef4ff;--muted:#9fb0c8;--green:#34d399;--blue:#60a5fa;--amber:#fbbf24}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#0b1220,#101c30);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:1100px;margin:auto;padding:28px 18px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:26px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#10b981,#2563eb);display:grid;place-items:center;font-weight:900}
+h1{font-size:22px;margin:0}.sub{color:var(--muted);font-size:13px}.pill{border:1px solid #27634f;color:#9af0cc;background:#103428;padding:7px 12px;border-radius:99px;font-size:12px}
+.grid{display:grid;grid-template-columns:1.3fr .7fr;gap:18px}.card{background:rgba(18,29,48,.96);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 14px 40px #0002}
+h2{font-size:17px;margin:0 0 14px}.muted{color:var(--muted)}label{display:block;font-size:13px;color:#c7d4e8;margin:14px 0 7px}
+input,textarea,select{width:100%;background:#0c1728;color:var(--text);border:1px solid #344863;border-radius:11px;padding:12px;font:inherit;outline:none}
+input:focus,textarea:focus{border-color:var(--blue)}textarea{min-height:105px;resize:vertical}
+button{border:0;border-radius:11px;padding:11px 15px;font-weight:700;cursor:pointer;background:var(--green);color:#062218}
+button.secondary{background:#20334d;color:#e7f0ff;border:1px solid #38516f}button.warn{background:#3a2b12;color:#ffe0a0;border:1px solid #6d5120}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}.notice{border:1px solid #6d5120;background:#302611;color:#ffe4a8;padding:12px;border-radius:12px;font-size:13px;margin-top:15px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}.stat{background:#0d192b;border:1px solid var(--line);padding:13px;border-radius:13px}.stat b{display:block;font-size:22px}.stat span{font-size:12px;color:var(--muted)}
+.list{display:grid;gap:10px}.case{border:1px solid var(--line);background:#0e1a2b;border-radius:12px;padding:13px}.case strong{display:block;overflow-wrap:anywhere}.tag{display:inline-block;margin-top:7px;padding:3px 8px;border-radius:99px;background:#20334d;color:#b9d8ff;font-size:11px}
+.steps{display:grid;gap:12px}.step{display:flex;gap:11px;align-items:flex-start}.num{width:25px;height:25px;flex:0 0 25px;border-radius:50%;background:#1d3b55;color:#9bd5ff;display:grid;place-items:center;font-weight:800;font-size:12px}
+footer{margin-top:22px;color:var(--muted);font-size:12px}
+@media(max-width:780px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+ <div class="brand"><div class="logo">Z</div><div><h1>ZAFAR AI</h1><div class="sub">Google Maps Review Management</div></div></div>
+ <span class="pill">LOCAL STARTER DASHBOARD</span>
+</header>
+<div class="stats">
+ <div class="stat"><b id="total">0</b><span>Cases saved in this browser</span></div>
+ <div class="stat"><b id="eligible">—</b><span>Policy eligibility</span></div>
+ <div class="stat"><b id="gmail">Not connected</b><span>Gmail integration</span></div>
+</div>
+<div class="grid">
+ <main class="card">
+  <h2>Start a review case</h2>
+  <div class="muted">Paste one Google Maps review or business link. This starter page records the case and prepares a factual complaint template; it does not independently inspect Google or submit reports.</div>
+  <label for="url">Google Maps review URL</label>
+  <input id="url" type="url" placeholder="https://www.google.com/maps/...">
+  <label for="business">Business name (optional)</label>
+  <input id="business" placeholder="Business name">
+  <label for="review">Review text (paste if available)</label>
+  <textarea id="review" placeholder="Paste the exact review text here. Do not add guesses or private information."></textarea>
+  <div class="actions">
+   <button id="save">Create case & prepare draft</button>
+   <button class="secondary" id="clear">Clear</button>
+  </div>
+  <div id="result" class="notice" style="display:none"></div>
+ </main>
+ <aside class="card">
+  <h2>Connected services</h2>
+  <div class="steps">
+   <div class="step"><div class="num">1</div><div><b>Gmail OAuth connection</b><div class="muted">Connect each Gmail account individually through Google's secure sign-in. No passwords should be stored in this page.</div></div></div>
+   <div class="step"><div class="num">2</div><div><b>AI analysis backend</b><div class="muted">A secure server and AI API are needed to assess policy issues and keep case records.</div></div></div>
+   <div class="step"><div class="num">3</div><div><b>Official reporting</b><div class="muted">Reports must use Google's supported process. Review removal is decided by Google.</div></div></div>
+  </div>
+  <div class="notice">Gmail is not connected in this starter version. A real connection requires a Google Cloud OAuth setup and explicit authorization for each account.</div>
+  <div class="actions"><button class="secondary" id="gmailBtn">Gmail setup requirements</button></div>
+ </aside>
+</div>
+<section class="card" style="margin-top:18px">
+ <h2>Case register</h2><div class="muted" style="margin-bottom:12px">Cases are stored only in this browser for this starter version.</div>
+ <div id="cases" class="list"><div class="muted">No cases yet.</div></div>
+</section>
+<section class="card" style="margin-top:18px">
+ <h2>Complaint draft preview</h2>
+ <textarea id="draft" readonly placeholder="A factual complaint draft will appear here after you create a case."></textarea>
+ <div class="actions"><button class="secondary" id="copy">Copy draft</button></div>
+</section>
+<footer>Starter prototype only. It does not log into Gmail, read mail, scrape reviews, send emails, file Google reports, or issue legal notices. Add a secure backend and verified integrations before using it with real accounts. Never send unsupported allegations or duplicate reports.</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let cases=[];
+function render(){ $('total').textContent=cases.length; $('cases').innerHTML=cases.length?cases.map((c,i)=>`<div class="case"><strong>${escapeHtml(c.business||'Unnamed business')}</strong><div class="muted">${escapeHtml(c.url)}</div><div class="tag">Draft prepared · Approval required</div></div>`).join(''):'<div class="muted">No cases yet.</div>'; }
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+$('save').onclick=()=>{
+ const url=$('url').value.trim(), business=$('business').value.trim(), review=$('review').value.trim();
+ if(!/^https:\/\/(www\.)?google\.[^/]+\/maps|^https:\/\/maps\.app\.goo\.gl\//i.test(url)){ $('result').style.display='block';$('result').textContent='Please enter a valid Google Maps URL (https://...).';return; }
+ const c={url,business,review};
+ cases.unshift(c);render();
+ const text=`Subject: Request for review policy assessment\n\nHello Google Maps Support,\n\nI am requesting an assessment of the following review for possible violation of Google Maps user-generated content policies.\n\nBusiness: ${business||'[Business name]'}\nReview URL: ${url}\nReview text supplied for assessment: ${review||'[Paste exact review text]'}\n\nSpecific policy concern and supporting evidence: [Describe only verifiable facts and identify the applicable policy.]\n\nPlease review this content under the applicable Google Maps policies. I understand that a negative opinion alone is not grounds for removal and that Google makes the final decision.\n\nThank you.`;
+ $('draft').value=text;$('result').style.display='block';$('result').textContent='Case created in this browser and a complaint draft prepared. No report or email has been sent.';
+};
+$('clear').onclick=()=>{['url','business','review'].forEach(x=>$(x).value='');$('result').style.display='none';};
+$('copy').onclick=async()=>{if(!$('draft').value)return;try{await navigator.clipboard.writeText($('draft').value);$('result').style.display='block';$('result').textContent='Draft copied.';}catch(e){$('draft').select();document.execCommand('copy');}};
+$('gmailBtn').onclick=()=>alert('To connect Gmail securely: create a Google Cloud project, configure OAuth consent, request only necessary Gmail scopes, and implement a server-side OAuth callback. Connect each account through Google's own consent screen. Never enter Gmail passwords into this dashboard.');
+render();
+</script>
+</body>
+</html>
