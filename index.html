@@ -76,13 +76,23 @@ footer{margin-top:22px;color:var(--muted);font-size:12px}
 <script>
 const $=id=>document.getElementById(id);
 let cases=[];
+try { cases=JSON.parse(localStorage.getItem('zafar_review_cases')||'[]'); } catch(e) { cases=[]; }
 function render(){ $('total').textContent=cases.length; $('cases').innerHTML=cases.length?cases.map((c,i)=>`<div class="case"><strong>${escapeHtml(c.business||'Unnamed business')}</strong><div class="muted">${escapeHtml(c.url)}</div><div class="tag">Draft prepared · Approval required</div></div>`).join(''):'<div class="muted">No cases yet.</div>'; }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 $('save').onclick=()=>{
  const url=$('url').value.trim(), business=$('business').value.trim(), review=$('review').value.trim();
- if(!/^https:\/\/(www\.)?google\.[^/]+\/maps|^https:\/\/maps\.app\.goo\.gl\//i.test(url)){ $('result').style.display='block';$('result').textContent='Please enter a valid Google Maps URL (https://...).';return; }
+ let validMapsUrl=false;
+ try {
+   const parsed=new URL(url);
+   const host=parsed.hostname.toLowerCase();
+   validMapsUrl=parsed.protocol==='https:' &&
+     (host==='maps.app.goo.gl' || host==='goo.gl' || host==='g.page' ||
+      host==='maps.google.com' || (host.endsWith('google.com') && parsed.pathname.toLowerCase().includes('/maps')) ||
+      (host.startsWith('google.') && parsed.pathname.toLowerCase().includes('/maps')));
+ } catch(e) { validMapsUrl=false; }
+ if(!validMapsUrl){ $('result').style.display='block';$('result').textContent='Please paste a valid Google Maps link, such as https://www.google.com/maps/... or https://maps.app.goo.gl/...';return; }
  const c={url,business,review};
- cases.unshift(c);render();
+ cases.unshift(c);try{localStorage.setItem('zafar_review_cases',JSON.stringify(cases));}catch(e){}render();
  const text=`Subject: Request for review policy assessment\n\nHello Google Maps Support,\n\nI am requesting an assessment of the following review for possible violation of Google Maps user-generated content policies.\n\nBusiness: ${business||'[Business name]'}\nReview URL: ${url}\nReview text supplied for assessment: ${review||'[Paste exact review text]'}\n\nSpecific policy concern and supporting evidence: [Describe only verifiable facts and identify the applicable policy.]\n\nPlease review this content under the applicable Google Maps policies. I understand that a negative opinion alone is not grounds for removal and that Google makes the final decision.\n\nThank you.`;
  $('draft').value=text;$('result').style.display='block';$('result').textContent='Case created in this browser and a complaint draft prepared. No report or email has been sent.';
 };
